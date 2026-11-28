@@ -1,0 +1,40 @@
+
+const mongoose = require("mongoose");
+
+const articleSchema = new mongoose.Schema({
+  title: {
+    type: String,
+    required: true,
+    minlength: 5,
+    trim: true
+  },
+  content: {
+    type: String,
+    required: true,
+    minlength: 20,
+    trim: true
+  },
+  author: {
+    type: String,
+    default: "Guest",
+    trim: true
+  },
+  category: {
+    type: String,
+    required: true,
+    trim: true
+  },
+  tags: {
+    type: [String],
+    default: []
+  },
+  status: {
+    type: String,
+    enum: ["draft", "published"],
+    default: "draft"
+  }
+}, { timestamps: true });
+
+const Article = mongoose.model("Article", articleSchema);
+
+module.exports = Article;
