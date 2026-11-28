@@ -16,6 +16,7 @@ app.use(cors());
 
 app.use(logRequest);
 
+
 app.use("/api", articleRoutes);
 app.use(errorhandler);
 
