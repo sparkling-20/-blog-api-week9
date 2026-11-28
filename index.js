@@ -15,7 +15,11 @@ app.use(express.json());
 app.use(cors());
 
 app.use(logRequest);
-
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "Blog API is running successfully!"
+  });
+});
 
 app.use("/api", articleRoutes);
 app.use(errorhandler);
