@@ -146,10 +146,34 @@ const deleteArticleById = async (req, res, next) => {
   }
 };
 
+const searchArticles = async (req, res, next) => {
+  try {
+    const { q } = req.query;
+
+    if (!q || !q.trim()) {
+      return res.status(400).json({
+        message: "Please provide a search keyword"
+      });
+    }
+
+const articles = await ArticleModel.find({
+      $text: { $search: q.trim() }
+    });
+
+    return res.status(200).json({
+      count: articles.length,
+      articles
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   postArticle,
   getAllArticles,
   getArticleById,
   updateArticleById,
-  deleteArticleById
+  deleteArticleById,
+  searchArticles
 };

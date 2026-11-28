@@ -35,6 +35,13 @@ const articleSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
+articleSchema.index({
+  title: "text",
+  content: "text",
+  category: "text",
+  tags: "text"
+});
+
 const Article = mongoose.model("Article", articleSchema);
 
 module.exports = Article;

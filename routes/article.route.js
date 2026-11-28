@@ -6,11 +6,13 @@ const {
   getAllArticles,
   getArticleById,
   updateArticleById,
-  deleteArticleById
+  deleteArticleById,
+  searchArticles
 } = require("../controllers/article.controller.js");
 
 router.post("/articles", postArticle);
 router.get("/articles", getAllArticles);
+router.get("/articles/search", searchArticles);
 router.get("/articles/:id", getArticleById);
 router.put("/articles/:id", updateArticleById);
 router.delete("/articles/:id", deleteArticleById);
