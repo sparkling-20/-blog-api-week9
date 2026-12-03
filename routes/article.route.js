@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const requireAuth = require("../middlewares/requireAuth");
 
 const {
   postArticle,
@@ -10,11 +11,11 @@ const {
   searchArticles
 } = require("../controllers/article.controller.js");
 
-router.post("/articles", postArticle);
-router.get("/articles", getAllArticles);
-router.get("/articles/search", searchArticles);
-router.get("/articles/:id", getArticleById);
-router.put("/articles/:id", updateArticleById);
-router.delete("/articles/:id", deleteArticleById);
+router.post("/articles", requireAuth, postArticle);
+router.get("/articles", requireAuth, getAllArticles);
+router.get("/articles/search", requireAuth, searchArticles);
+router.get("/articles/:id", requireAuth, getArticleById);
+router.put("/articles/:id", requireAuth, requireAuth, updateArticleById);
+router.delete("/articles/:id", requireAuth, deleteArticleById);
 
 module.exports = router;

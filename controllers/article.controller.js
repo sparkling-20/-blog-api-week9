@@ -5,7 +5,6 @@ const ArticleModel = require("../model/article.model.js");
 const articleSchema = Joi.object({
   title: Joi.string().min(5).required(),
   content: Joi.string().min(20).required(),
-  author: Joi.string().optional().default("Guest"),
   category: Joi.string().required(),
   tags: Joi.array().items(Joi.string()).optional(),
   status: Joi.string().valid("draft", "published").optional()
@@ -14,7 +13,6 @@ const articleSchema = Joi.object({
 const updateSchema = Joi.object({
   title: Joi.string().min(5).required(),
   content: Joi.string().min(20).required(),
-  author: Joi.string().optional(),
   category: Joi.string().required(),
   tags: Joi.array().items(Joi.string()).optional(),
   status: Joi.string().valid("draft", "published").optional()
@@ -31,12 +29,12 @@ const postArticle = async (req, res, next) => {
       });
     }
 
-    const { title, content, author, category, tags, status } = value;
+    const { title, content, category, tags, status } = value;
 
     const newArticle = new ArticleModel({
       title,
       content,
-      author,
+      author: req.user.userId,
       category,
       tags,
       status
@@ -60,6 +58,7 @@ const getAllArticles = async (req, res, next) => {
     const skip = (page - 1) * limit;
 
     const articles = await ArticleModel.find({})
+      .populate("author", "name email")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(limit);
@@ -75,7 +74,8 @@ const getAllArticles = async (req, res, next) => {
 
 const getArticleById = async (req, res, next) => {
   try {
-    const article = await ArticleModel.findById(req.params.id);
+    const article = await ArticleModel.findById(req.params.id)
+  .populate("author", "name email");
 
     if (!article) {
       return res.status(404).json({
@@ -98,8 +98,22 @@ const updateArticleById = async (req, res, next) => {
 
     if (error) {
       return res.status(400).json({
-        message: "Please provide valid article details",
+        message: "Invalid article details",
         error: error.details[0].message
+      });
+    }
+
+    const article = await ArticleModel.findById(req.params.id);
+
+    if (!article) {
+      return res.status(404).json({
+        message: "Article not found"
+      });
+    }
+
+    if (article.author.toString() !== req.user.userId.toString()) {
+      return res.status(403).json({
+        message: "You are not authorized to update this article"
       });
     }
 
@@ -107,17 +121,10 @@ const updateArticleById = async (req, res, next) => {
       req.params.id,
       value,
       {
-  returnDocument: "after",
-  runValidators: true
+        returnDocument: "after",
+        runValidators: true
       }
-
     );
-
-    if (!updatedArticle) {
-      return res.status(404).json({
-        message: "Article not found"
-      });
-    }
 
     return res.status(200).json({
       message: "Article updated successfully",
@@ -130,15 +137,21 @@ const updateArticleById = async (req, res, next) => {
 
 const deleteArticleById = async (req, res, next) => {
   try {
-    const deletedArticle = await ArticleModel.findByIdAndDelete(
-      req.params.id
-    );
+    const article = await ArticleModel.findById(req.params.id);
 
-    if (!deletedArticle) {
+    if (!article) {
       return res.status(404).json({
         message: "Article not found"
       });
     }
+
+    if (article.author.toString() !== req.user.userId.toString()) {
+      return res.status(403).json({
+        message: "You are not authorized to delete this article"
+      });
+    }
+
+    await ArticleModel.findByIdAndDelete(req.params.id);
 
     return res.status(204).send();
   } catch (error) {
@@ -158,7 +171,7 @@ const searchArticles = async (req, res, next) => {
 
 const articles = await ArticleModel.find({
       $text: { $search: q.trim() }
-    });
+    }).populate("author", "name email");;
 
     return res.status(200).json({
       count: articles.length,

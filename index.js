@@ -5,6 +5,7 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("./database/connectDB.js");
 const articleRoutes = require("./routes/article.route.js");
+const userRoutes = require("./routes/user.route.js");
 const logRequest = require("./middlewares/logger.js");
 const errorhandler = require("./middlewares/errorhandler.js");
 
@@ -22,6 +23,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api", articleRoutes);
+app.use("/api/auth", userRoutes);
 app.use(errorhandler);
 
 connectDB();

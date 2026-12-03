@@ -14,11 +14,13 @@ const articleSchema = new mongoose.Schema({
     minlength: 20,
     trim: true
   },
+  
   author: {
-    type: String,
-    default: "Guest",
-    trim: true
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "user",
+  required: true
   },
+
   category: {
     type: String,
     required: true,
